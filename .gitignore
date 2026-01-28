@@ -1,0 +1,94 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+pip-log.txt
+pip-delete-this-directory.txt
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+*.log
+
+# Virtual Environment
+venv/
+env/
+ENV/
+.venv
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment Variables
+.env
+.env.local
+
+# Test Dosyaları (GitHub'a yüklenmesin)
+test_*.py
+quick_test.py
+Screenshot_*.png
+
+# Sunum Dosyaları
+SUNUM_*.md
+
+# Model Checkpoint'leri ve Ağırlıklar (ÇOK BÜYÜK - HİÇBİRİ YÜKLEME)
+ner_results/checkpoint-*/
+ner_results/visualizations/
+results/checkpoint-*/
+results_save/
+saved_models/*/
+
+# Model konfigürasyonlarını bile yükleme (boyut sorunu)
+# Kullanıcılar kendi modellerini eğitsin
+
+# Veri Setleri (BÜYÜK DOSYALAR)
+Dataset_Preprocessed/*.csv
+!Dataset_Preprocessed/merge_datasets.py
+!Dataset_Preprocessed/preprocess_tweets.py
+
+# Label Studio Veri Dosyaları (JSON'lar büyük)
+label_studio_data/*.json
+!label_studio_data/labeling_config.xml
+!label_studio_data/etiketleme_rehberi.txt
+
+# GLiNER Otomatik Etiketleme
+gliner_labels/
+
+# Figures (Varsa)
+figures/*.png
+figures/*.jpg
+figures/*.pdf
+
+# Logs
+*.log
+logs/
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Mac
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# Temporary
+*.tmp
+*.temp
+*.bak
+*.swp

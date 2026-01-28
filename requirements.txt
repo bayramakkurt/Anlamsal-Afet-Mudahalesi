@@ -1,0 +1,40 @@
+# Python 3.10 için Gerekli Kütüphaneler
+# NLP-Tweet-Preprocess Projesi
+
+# Deep Learning & Transformers
+torch==2.0.1
+transformers==4.30.2
+datasets==2.13.1
+accelerate==0.20.3
+
+# Data Processing
+pandas==2.0.3
+numpy==1.24.3
+
+# Machine Learning
+scikit-learn==1.3.0
+
+# NLP Tools
+seqeval==1.2.2
+
+# Web Framework & API
+flask==2.3.2
+flask-cors==4.0.0
+requests==2.31.0
+
+# Telegram Bot
+python-telegram-bot==20.3
+httpx==0.24.1
+
+# Database (Opsiyonel - Neo4j için)
+neo4j==5.10.0
+
+# Environment Variables
+python-dotenv==1.0.0
+
+# Visualization
+matplotlib==3.7.2
+seaborn==0.12.2
+
+# Utilities
+tqdm==4.65.0

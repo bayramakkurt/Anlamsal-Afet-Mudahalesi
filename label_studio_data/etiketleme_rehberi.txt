@@ -1,0 +1,51 @@
+
+================================================================================
+ETİKETLEME REHBERİ
+================================================================================
+
+KONUM VARLIKLARI:
+-----------------
+• ADRES: Tam adres bilgisi
+  Örnek: "Odabaşı Mah. Atatürk Cad. No:33 Kat:5"
+  
+• İL: İl adı
+  Örnek: "Hatay", "Kahramanmaraş", "Adıyaman", "Gaziantep"
+  
+• İLÇE: İlçe adı
+  Örnek: "Samandağ", "Antakya", "Türkoğlu", "Besni"
+
+İLETİŞİM VARLIKLARI:
+--------------------
+• TELEFON: Telefon numarası
+  Örnek: "05435379496", "+90 539 248 9403", "0539 693 27 99"
+  
+• KİŞİ_ADI: Kişi adı soyadı
+  Örnek: "Batuhan Batur", "Elif Koyuncuoğlu", "Mehmet Altay"
+
+İHTİYAÇ VARLIKLARI:
+-------------------
+• BARINMA: Barınma ihtiyaçları
+  Örnek: "çadır", "battaniye", "ısıtıcı", "yatak", "mont"
+  
+• GIDA: Gıda ihtiyaçları
+  Örnek: "su", "erzak", "mama", "bebek maması", "gıda"
+  
+• TIBBİ: Tıbbi ihtiyaçlar
+  Örnek: "ilaç", "ambulans", "doktor", "öksürük şurubu", "bez"
+  
+• EKİPMAN: Kurtarma ekipmanları
+  Örnek: "vinç", "kepçe", "ekskavatör", "kurtarma ekibi", "AFAD"
+
+DURUM VARLIKLARI:
+-----------------
+• DURUM: Mevcut durum bilgisi
+  Örnek: "enkaz altında", "ses var", "yaralı", "mahsur kaldı"
+
+================================================================================
+KISA YOLLAR:
+================================================================================
+a = ADRES    i = İL       l = İLÇE
+t = TELEFON  k = KİŞİ_ADI
+b = BARINMA  g = GIDA     m = TIBBİ    e = EKİPMAN
+d = DURUM
+================================================================================

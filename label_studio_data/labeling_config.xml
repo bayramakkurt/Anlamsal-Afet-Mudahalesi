@@ -1,0 +1,26 @@
+<View>
+  <Header value="Deprem Yardım Tweet'i NER Etiketleme"/>
+  <Text name="text" value="$text"/>
+  
+  <Header value="Varlıkları seçin ve metinde işaretleyin:"/>
+  
+  <Labels name="label" toName="text">
+    <!-- KONUM -->
+    <Label value="ADRES" background="#FF6B6B" hotkey="a"/>
+    <Label value="İL" background="#FF8E8E" hotkey="i"/>
+    <Label value="İLÇE" background="#FFB4B4" hotkey="l"/>
+    
+    <!-- İLETİŞİM -->
+    <Label value="TELEFON" background="#4ECDC4" hotkey="t"/>
+    <Label value="KİŞİ_ADI" background="#7FDBDA" hotkey="k"/>
+    
+    <!-- İHTİYAÇ -->
+    <Label value="BARINMA" background="#45B7D1" hotkey="b"/>
+    <Label value="GIDA" background="#96CEB4" hotkey="g"/>
+    <Label value="TIBBİ" background="#DDA0DD" hotkey="m"/>
+    <Label value="EKİPMAN" background="#F7DC6F" hotkey="e"/>
+    
+    <!-- DURUM -->
+    <Label value="DURUM" background="#BB8FCE" hotkey="d"/>
+  </Labels>
+</View>

@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AfetKoordinasyon.ai - Deprem Yardım Koordinasyonu</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-left">
+            <div class="logo">
+                <i class="fas fa-circle-nodes"></i>
+                <span>AfetKoordinasyon<span class="ai">.ai</span></span>
+            </div>
+        </div>
+
+        <div class="header-center">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="search-input" placeholder="Konum, İhtiyaç veya Kişi Ara...">
+            </div>
+        </div>
+
+        <div class="header-right">
+            <div class="stat-card danger">
+                <i class="fas fa-exclamation-circle"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Acil Çağrı</span>
+                    <span class="stat-value" id="stat-urgent">0</span>
+                </div>
+            </div>
+            <div class="stat-card success">
+                <i class="fas fa-check-circle"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Çözülen</span>
+                    <span class="stat-value" id="stat-resolved">0</span>
+                </div>
+            </div>
+            <div class="stat-card info">
+                <i class="fas fa-map-marker-alt"></i>
+                <div class="stat-info">
+                    <span class="stat-label">Konum Tespiti</span>
+                    <span class="stat-value" id="stat-location">0</span>
+                </div>
+            </div>
+            <button class="add-resource-btn" id="add-resource-btn" title="Yeni Kaynak Ekle">
+                <i class="fas fa-plus-circle"></i>
+                <span>Kaynak Ekle</span>
+            </button>
+            <button class="bot-toggle active" id="bot-toggle" title="Telegram Bot">
+                <i class="fab fa-telegram"></i>
+                <span>Bot Aktif</span>
+            </button>
+            <button class="sound-toggle active" id="sound-toggle" title="Bildirim Sesi">
+                <i class="fas fa-volume-up"></i>
+            </button>
+            <div class="api-status" id="api-status">
+                <span class="status-dot offline"></span>
+                <span>API</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Left Sidebar - Filters -->
+        <aside class="sidebar-left">
+            <div class="panel">
+                <h3 class="panel-title">
+                    <i class="fas fa-map-location-dot"></i>
+                    Bölge Filtresi
+                    <div class="toggle-switch-container" title="Filtreyi Sabitle (Yeni tweetlerde filtre bozulmaz)">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="filter-lock-toggle">
+                            <span class="toggle-slider"></span>
+                        </label>
+                        <span class="toggle-label">Sabitle</span>
+                    </div>
+                </h3>
+
+                <select class="select-filter" id="city-filter">
+                    <option value="">Tüm İller</option>
+                    <!-- JavaScript ile doldurulacak -->
+                </select>
+            </div>
+
+            <div class="panel stats-panel">
+                <h3 class="panel-title">
+                    <i class="fas fa-chart-pie"></i>
+                    İstatistikler
+                </h3>
+                <div class="mini-stats">
+                    <div class="mini-stat">
+                        <span class="mini-label">Bugün</span>
+                        <span class="mini-value" id="stat-today">0</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">İşlenen</span>
+                        <span class="mini-value" id="stat-processed">0</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">Aktif İl</span>
+                        <span class="mini-value" id="stat-cities">11</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Eldeki Kaynaklar Butonu -->
+            <div class="panel">
+                <button class="view-resources-btn" id="view-resources-btn">
+                    <i class="fas fa-boxes-stacked"></i>
+                    <span>Eldeki Kaynaklar</span>
+                    <span class="resource-count" id="resource-total-count">0</span>
+                </button>
+            </div>
+
+            <!-- Analytics Panel -->
+            <div class="panel analytics-panel">
+                <h3 class="panel-title">
+                    <i class="fas fa-chart-line"></i>
+                    Analitik
+                    <button class="panel-btn" id="refresh-analytics" title="Yenile">
+                        <i class="fas fa-sync-alt"></i>
+                    </button>
+                </h3>
+
+                <!-- İhtiyaç Tipi Pasta Grafiği -->
+                <div class="chart-container small">
+                    <canvas id="needsChart"></canvas>
+                </div>
+
+                <!-- Zaman Serisi Grafiği -->
+                <div class="chart-container">
+                    <canvas id="timelineChart"></canvas>
+                </div>
+
+                <!-- Export Butonları -->
+                <div class="export-buttons">
+                    <button class="export-btn" id="export-pdf">
+                        <i class="fas fa-file-pdf"></i> PDF
+                    </button>
+                    <button class="export-btn" id="export-excel">
+                        <i class="fas fa-file-excel"></i> Excel
+                    </button>
+                    <button class="export-btn" id="export-json">
+                        <i class="fas fa-file-code"></i> JSON
+                    </button>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Center - Tweet Feed -->
+        <section class="tweet-feed">
+            <div class="panel">
+                <h3 class="panel-title">
+                    <i class="fas fa-tower-broadcast"></i>
+                    Canlı Tweet Akışı (NER İşlenmiş)
+                    <span class="live-indicator">
+                        <span class="pulse"></span>
+                        CANLI
+                    </span>
+                </h3>
+
+                <div class="tweets-container" id="tweets-container">
+                    <div class="empty-state">
+                        <i class="fas fa-inbox"></i>
+                        <p>Henüz işlenmiş tweet yok</p>
+                        <p class="hint">Aşağıdan tweet girerek analiz edebilirsiniz</p>
+                    </div>
+                </div>
+
+                <!-- Tweet Input for Testing -->
+                <div class="tweet-input-section">
+                    <h4><i class="fas fa-flask"></i> Tweet Analiz Et (Eğitilmiş Model)</h4>
+                    <textarea id="tweet-input"
+                        placeholder="Analiz etmek için tweet metni girin...&#10;Örnek: Hatay Samandağ'da enkaz altında 3 kişi var acil yardım lazım"></textarea>
+                    <div class="input-actions">
+                        <button class="btn-analyze" id="analyze-btn">
+                            <i class="fas fa-wand-magic-sparkles"></i>
+                            Analiz Et
+                        </button>
+                        <button class="btn-clear" id="clear-btn">
+                            <i class="fas fa-eraser"></i>
+                            Temizle
+                        </button>
+                    </div>
+                    <div class="analysis-result" id="analysis-result" style="display:none;">
+                        <!-- Results will appear here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Right - Map -->
+        <aside class="sidebar-right">
+            <div class="panel map-panel">
+                <h3 class="panel-title">
+                    <i class="fas fa-earth-europe"></i>
+                    Etkileşimli Harita & Yoğunluk
+                    <div class="map-controls">
+                        <button class="map-btn" id="zoom-in" title="Yakınlaştır">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                        <button class="map-btn" id="zoom-out" title="Uzaklaştır">
+                            <i class="fas fa-minus"></i>
+                        </button>
+                        <button class="map-btn" id="fullscreen-btn" title="Tam Ekran">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </button>
+                        <button class="map-btn" id="reset-view" title="Sıfırla">
+                            <i class="fas fa-compress"></i>
+                        </button>
+                    </div>
+                </h3>
+
+                <div class="map-container" id="map"></div>
+
+                <!-- City Info Popup -->
+                <div class="city-popup" id="city-popup">
+                    <div class="popup-header">
+                        <h4 id="popup-city-name">Hatay</h4>
+                        <button class="popup-close" id="popup-close">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="popup-content">
+                        <div class="popup-stat main">
+                            <i class="fas fa-exclamation-triangle text-danger"></i>
+                            <span>Yardım Talebi:</span>
+                            <strong id="popup-urgent">0</strong>
+                        </div>
+                    </div>
+                    <button class="popup-filter-btn" id="popup-filter">
+                        <i class="fas fa-filter"></i> Bu İli Filtrele
+                    </button>
+                </div>
+
+                <div class="map-legend">
+                    <h4>Yoğunluk (Toplamın %)</h4>
+                    <div class="legend-items">
+                        <div class="legend-item">
+                            <span class="legend-color critical"></span>
+                            <span>Kritik (%40+)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color high"></span>
+                            <span>Yüksek (%25-40)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color medium"></span>
+                            <span>Orta (%10-25)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color low"></span>
+                            <span>Düşük (<%10)< /span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color none"></span>
+                            <span>Yok (0)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loading-overlay">
+        <div class="spinner"></div>
+        <p>Model yükleniyor...</p>
+    </div>
+
+    <!-- Toast Notification -->
+    <div class="toast" id="toast">
+        <i class="fas fa-check-circle"></i>
+        <span id="toast-message">İşlem başarılı</span>
+    </div>
+
+    <!-- Kaynak Ekleme Modal -->
+    <div class="modal-overlay" id="resource-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-box"></i> Yeni Kaynak Ekle</h3>
+                <button class="modal-close" id="resource-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="resource-form">
+                    <div class="form-group">
+                        <label for="resource-type">Kaynak Tipi *</label>
+                        <select id="resource-type" required>
+                            <option value="">Seçiniz...</option>
+                            <option value="Su">Su</option>
+                            <option value="Yemek">Yemek</option>
+                            <option value="Çadır">Çadır</option>
+                            <option value="Battaniye">Battaniye</option>
+                            <option value="İlaç">İlaç</option>
+                            <option value="Giysi">Giysi</option>
+                            <option value="Hijyen">Hijyen Malzemesi</option>
+                            <option value="Fener">Fener/El Feneri</option>
+                            <option value="Pil">Pil</option>
+                            <option value="Powerbank">Powerbank</option>
+                            <option value="Diğer">Diğer</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-quantity">Miktar *</label>
+                        <input type="number" id="resource-quantity" min="1" required placeholder="Adet girin">
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-location">Konum (İl) *</label>
+                        <select id="resource-location" required>
+                            <!-- Dinamik olarak doldurulacak -->
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="provider-name">Sağlayıcı Adı *</label>
+                            <input type="text" id="provider-name" required placeholder="Ad Soyad">
+                        </div>
+                        <div class="form-group">
+                            <label for="provider-phone">Telefon *</label>
+                            <input type="tel" id="provider-phone" required placeholder="05XX XXX XX XX">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="resource-notes">Notlar</label>
+                        <textarea id="resource-notes" placeholder="Ek bilgi (opsiyonel)"></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="resource-cancel">İptal</button>
+                <button type="button" class="btn-primary" id="resource-submit">
+                    <i class="fas fa-save"></i> Kaydet
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eşleştirme Modal -->
+    <div class="modal-overlay" id="match-modal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h3><i class="fas fa-handshake"></i> Yardım Eşleştir</h3>
+                <button class="modal-close" id="match-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="match-info">
+                    <div class="match-need">
+                        <h4><i class="fas fa-hand-holding-heart"></i> İhtiyaç Sahibi</h4>
+                        <div id="match-tweet-info">
+                            <!-- Tweet bilgisi buraya gelecek -->
+                        </div>
+                    </div>
+                    <div class="match-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+                    <div class="match-resource">
+                        <h4><i class="fas fa-gift"></i> Kaynak Seçin</h4>
+                        <div id="match-resources-list">
+                            <!-- Uygun kaynaklar listelenecek -->
+                        </div>
+                    </div>
+                </div>
+                <div class="match-form" id="match-form-container" style="display: none;">
+                    <div class="selected-resource" id="selected-resource-info"></div>
+                    <div class="form-group">
+                        <label for="match-quantity">Gönderilecek Miktar *</label>
+                        <input type="number" id="match-quantity" min="1" required>
+                        <small id="match-quantity-hint">Mevcut stok: <span id="available-stock">0</span></small>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-secondary" id="match-cancel">İptal</button>
+                <button type="button" class="btn-primary" id="match-submit" disabled>
+                    <i class="fas fa-check"></i> Eşleştir
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Eldeki Kaynaklar Modal -->
+    <div class="modal-overlay" id="resources-modal">
+        <div class="modal modal-wide">
+            <div class="modal-header">
+                <h3><i class="fas fa-boxes-stacked"></i> Eldeki Kaynaklar</h3>
+                <button class="modal-close" id="resources-modal-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="resources-summary" id="resources-summary">
+                    <!-- Özet bilgiler -->
+                </div>
+                <div class="resources-grid" id="resources-grid">
+                    <p class="no-resources">Henüz kaynak eklenmedi</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-primary" id="add-resource-from-modal">
+                    <i class="fas fa-plus"></i> Yeni Kaynak Ekle
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Ses Ayarları Popup -->
+    <div class="sound-popup" id="sound-popup">
+        <div class="sound-popup-header">
+            <i class="fas fa-volume-up"></i>
+            <span>Bildirim Sesi</span>
+        </div>
+        <div class="sound-popup-body">
+            <label class="sound-toggle-label">
+                <input type="checkbox" id="sound-enabled-check" checked>
+                <span>Ses Açık</span>
+            </label>
+            <div class="volume-control">
+                <i class="fas fa-volume-down"></i>
+                <input type="range" id="volume-slider" min="0" max="100" value="50">
+                <i class="fas fa-volume-up"></i>
+            </div>
+            <button class="test-sound-btn" id="test-sound-btn">
+                <i class="fas fa-play"></i> Test Et
+            </button>
+        </div>
+    </div>
+
+    <!-- Kaynak Eşleştirme Popup (Mevcut) -->
+    <!-- ... -->
+
+    <!-- Şehir Detay Popup -->
+    <div class="modal-overlay" id="city-details-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-city"></i> <span id="city-popup-title">Şehir Detayları</span></h3>
+                <button class="modal-close" id="city-details-close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="city-stats-grid">
+                    <div class="city-stat-card urgent">
+                        <div class="value" id="city-urgent-count">0</div>
+                        <div class="label">Acil Yardım</div>
+                    </div>
+                    <div class="city-stat-card resource">
+                        <div class="value" id="city-resource-count">0</div>
+                        <div class="label">Eldeki Kaynak</div>
+                    </div>
+                </div>
+
+                <h4 class="section-title">İhtiyaç Dağılımı</h4>
+                <div class="city-needs-list" id="city-needs-list">
+                    <!-- JS ile doldurulacak -->
+                </div>
+
+                <div class="city-actions">
+                    <button class="btn-primary full-width" id="city-filter-actions-btn">
+                        <i class="fas fa-filter"></i> Bu Şehrin Tweetlerini Gör
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Turkey Map -->
+    <script src="turkey-cities.js"></script>
+    <script src="turkey-map.js"></script>
+    <script src="app.js"></script>
+
+    <!-- Notification Sound - Better quality -->
+    <audio id="notification-sound" preload="auto">
+        <!-- Ding sound - base64 encoded -->
+    </audio>
+</body>
+
+</html>
